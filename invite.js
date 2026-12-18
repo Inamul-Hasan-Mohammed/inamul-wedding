@@ -69,6 +69,7 @@ function reveal(){
 }
 scratch.onpointerdown=e=>{
   if(scratch.classList.contains('revealed'))return;
+  pauseTour();
   scratch.setPointerCapture(e.pointerId);
   dragging=true;
   moved=false;
@@ -92,6 +93,7 @@ scratch.onclick=e=>{if(!moved||!e.detail)reveal()};
 const sound=$('#sound');
 const audio=new Audio();
 audio.preload='none';
+audio.loop=true;
 audio.src=new URL('assets/ar-rum-30-21.mp3',document.currentScript.src).href;
 function updateSound(){
   const playing=!audio.paused && !audio.ended;
@@ -196,8 +198,7 @@ function markChapter(){
   dots.forEach((dot,i)=>dot.setAttribute('aria-current',String(i===current)));
 }
 window.addEventListener('scroll',markChapter,{passive:true});
-// Dwell times exclude the transition between chapters. Opening recitation
-// and reading can overlap, but the page stays still until playback ends.
+// The reading timer runs independently of the looping recitation.
 const seconds={blessing:12,memory:10,mother:10,family:15,verse:12,date:10,
   nikah:12,walima:12,venue:12,compliments:10};
 const tour=$('#tour');
@@ -230,21 +231,18 @@ function readChapter(index){
     const dt=Math.max(0,now-last);
     last=now;
     if(!document.hidden){
-      const playing=!audio.paused && !audio.ended;
-      if(!playing || (index===0 && elapsed<duration))elapsed+=dt;
+      elapsed+=dt;
       if(chapter===scratch.closest('section') && elapsed>=4500 && !scratch.classList.contains('revealed'))reveal();
-      if(!playing){
-        // Pan within taller pages so the bottom lines are readable on small screens.
-        const bottom=chapter.offsetTop+chapter.offsetHeight-innerHeight;
-        const pan=Math.min(1,Math.max(0,(elapsed/duration-.25)*2));
-        if(elapsed<duration){
-          if(bottom>top && pan>0)scrollTo(0,top+(bottom-top)*pan*pan*(3-2*pan));
-        }else{
-          if(from===null)from=scrollY;
-          const p=reduced.matches?1:Math.min(1,(elapsed-duration)/1050);
-          scrollTo(0,from+(next.offsetTop-from)*p*p*(3-2*p));
-          if(p===1){readChapter(index+1);return}
-        }
+      // Pan within taller pages so the bottom lines are readable on small screens.
+      const bottom=chapter.getBoundingClientRect().bottom+scrollY-innerHeight;
+      const pan=Math.min(1,Math.max(0,(elapsed/duration-.25)*2));
+      if(elapsed<duration){
+        if(!reduced.matches && bottom>top && pan>0)scrollTo(0,top+(bottom-top)*pan*pan*(3-2*pan));
+      }else{
+        if(from===null)from=scrollY;
+        const p=reduced.matches?1:Math.min(1,(elapsed-duration)/1050);
+        scrollTo(0,from+(next.getBoundingClientRect().top+scrollY-from)*p*p*(3-2*p));
+        if(p===1){readChapter(index+1);return}
       }
     }
     frame=requestAnimationFrame(tick);
@@ -253,17 +251,30 @@ function readChapter(index){
 }
 tour.onclick=()=>running?pauseTour():startTour();
 function manual(event){
-  if(!running || event.target.closest?.('#tour,#sound,#recite'))return;
+  if(!running)return;
+  if(event.type==='click'){
+    const control=event.target.closest?.('button,a');
+    if(!control || control.matches('#tour,#sound,#recite,#open'))return;
+  }
   pauseTour();
 }
-for(const type of ['pointerdown','wheel','touchmove','click']){
+for(const type of ['wheel','touchmove','click']){
   document.addEventListener(type,manual,{passive:true});
 }
 document.addEventListener('keydown',e=>{
   if(['Tab','ArrowUp','ArrowDown','PageDown','PageUp','Home','End',' '].includes(e.key))pauseTour();
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseTour()});
-reduced.addEventListener('change',()=>{if(reduced.matches)pauseTour()});
+let resumeOnReturn=false;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    resumeOnReturn=running;
+    pauseTour();
+  }else if(resumeOnReturn && !$('main').hidden){
+    resumeOnReturn=false;
+    startTour();
+  }
+});
+
 setTour(false);
 window.addEventListener('scroll',()=>{
   const atEnd=$('#closing').getBoundingClientRect().top<innerHeight*.45;
@@ -282,7 +293,7 @@ $('#open').onclick=()=>{
     countdown();markChapter();
     timer=setInterval(countdown,1000);
     tour.hidden=false;
-    if(!reduced.matches && !document.hidden)startTour();
+    startTour();
   },reduced.matches?0:1900);
 };
 $('#close').onclick=()=>{
