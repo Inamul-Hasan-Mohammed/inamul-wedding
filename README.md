@@ -8,9 +8,9 @@ Open index.html or walima/index.html in a browser. To serve over HTTP, run `pyth
 
 Tap the cover or press Enter to open. Use the chapter menu, dots or arrows, or scroll. The speaker and Quran chapter control the same optional recording. The date panel accepts taps, swipes and keyboard activation. Reduced motion follows the device preference.
 
-## Publication after review
+## Published site
 
-Use a new GitHub repository called RoyalIvory, separate from the other projects. Upload this folder's contents to its root. In Settings → Pages choose Deploy from a branch, main, / (root). The two HTML files include absolute Open Graph artwork URLs for https://inamul-hasan-mohammed.github.io/RoyalIvory/ and must be updated if publishing elsewhere. Check the public link previews after deployment. Both versions will be public. The Walima URL is a distinct invitation, not an access restriction.
+The invitation is hosted in the inamul-wedding repository. In Settings → Pages choose Deploy from a branch, main, / (root). The two HTML files include absolute Open Graph artwork URLs for https://inamul-hasan-mohammed.github.io/inamul-wedding/ and must be updated if publishing elsewhere. Check the public link previews after deployment. Both versions will be public. The Walima URL is a distinct invitation, not an access restriction.
 
 ## Content and assets
 
