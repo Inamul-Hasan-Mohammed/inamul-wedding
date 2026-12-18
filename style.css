@@ -155,3 +155,7 @@ h2{font-size:min(12vw,58px)}
  header .paper:before,header .paper:after{width:23vw}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#tour{right:84px}
+#tour svg{stroke-width:2.5}
+#tour[data-running=true] .play,#tour[data-running=false] .pause{display:none}
+@media(max-width:800px){#tour{right:65px}}

@@ -6,7 +6,7 @@ This is a standalone static invitation. The main page is for both events and the
 
 Open index.html or walima/index.html in a browser. To serve over HTTP, run `python -m http.server 8102 --bind 127.0.0.1` inside this folder if the local preview is no longer running. Visit http://127.0.0.1:8102/ and http://127.0.0.1:8102/walima/. Local WhatsApp drafts include the address instead of a private URL.
 
-Tap the cover or press Enter to open. Use the chapter menu, dots or arrows, or scroll. The speaker and Quran chapter control the same optional recording. The date panel accepts taps, swipes and keyboard activation. Reduced motion follows the device preference.
+Tap the cover or press Enter to open. Use the chapter menu, dots or arrows, or scroll. Opening the envelope starts the recitation. The speaker and Quran chapter control the same recording. Automatic scrolling waits for the recitation, pauses on interaction and stops at the closing dua. Use the play/pause control beside the speaker to resume or pause scrolling. With reduced motion, scrolling starts only on request. The date panel accepts taps, swipes and keyboard activation. Reduced motion follows the device preference.
 
 ## Published site
 
