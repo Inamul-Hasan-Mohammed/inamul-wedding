@@ -8,10 +8,31 @@ const events = [
 
 $('#directions').href = 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(venue);
 const localPreview = location.protocol==='file:' || ['localhost','127.0.0.1'].includes(location.hostname);
-$('#share').href = 'https://wa.me/?text='+encodeURIComponent(
+const shareMessage = walima || localPreview ?
   'You are warmly invited to the '+events.map(e=>e.name).join(' and ')+' of Mohammed Inamul Hasan in Hyderabad.\n'+
   events.map(e=>e.title+' · '+e.day+' · '+e.time.replace(' PM',' PM IST')).join('\n')+'\n'+
-  (localPreview ? venue : location.href.split(/[?#]/)[0]));
+  (localPreview ? venue : location.href.split(/[?#]/)[0]) :
+  `*Assalamu Alaikum Wa Rahmatullahi Wa Barakatuh*
+
+With the blessings of Almighty Allah, we cordially invite you and your family to celebrate the Nikah and Walima of
+
+*Mohammed Inamul Hasan (Ishaq)*
+&
+*Javairia Mujahed*
+
+Your gracious presence and heartfelt duas would mean a great deal to us.
+
+💌 *A special invitation awaits you.*
+
+Please tap the link below and open the envelope to experience our complete wedding invitation, including the ceremony details, venue directions and countdown.
+
+👇 *Tap here to open your invitation*
+${new URL('./', location.href).href}
+
+We look forward to celebrating these blessed occasions with you and your family.
+
+*JazakAllahu Khairan.*`;
+$('#share').href = 'https://wa.me/?text='+encodeURIComponent(shareMessage);
 
 function calendar(event) {
   const utc = date => date.toISOString().replace(/[-:]/g,'').replace('.000','');
